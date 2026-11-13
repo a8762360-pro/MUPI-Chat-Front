@@ -1,4 +1,3 @@
-import React from 'react';
 import { FiX, FiImage, FiUserPlus, FiUsers, FiTrash2, FiCode } from 'react-icons/fi';
 
 const GroupDetailsModal = ({

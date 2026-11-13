@@ -1,10 +1,10 @@
-import React from 'react';
 import { Outlet } from 'react-router';
-import Home from '../Home/Home';
+import HomeNavbar from '../Sosial Sec/NavBar/HomeNavbar';
 
 const RoutLayout = () => {
     return (
         <div>
+            <HomeNavbar></HomeNavbar>
             <Outlet></Outlet>
         </div>
     );

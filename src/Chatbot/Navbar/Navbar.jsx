@@ -68,7 +68,7 @@ const Navbar = () => {
 
                 {/* Logo & Title */}
                 <NavLink to="/" className="flex items-center gap-3">
-                    <div  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl hover:border-2 text-lg font-bold text-white shadow-sm transition hover:opacity-90">
+                    <div  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full hover:border-2 text-lg font-bold text-white shadow-sm transition hover:opacity-90">
                         <img
                             src={mupiLogo}
                             alt="MUPI Chat Logo"

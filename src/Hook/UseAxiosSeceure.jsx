@@ -2,8 +2,7 @@ import { useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router';
 import useAuth from './UseAuth';
-import { getAuth } from 'firebase/auth'; // ✅ Firebase Auth ইমপোর্ট করুন
-
+import { getAuth } from 'firebase/auth'; // ✅ 
 const axiosSecure = axios.create({
     baseURL: "http://localhost:3000"
 });
@@ -19,8 +18,6 @@ const useAxiosSecure = () => {
             const currentUser = auth.currentUser;
 
             if (currentUser) {
-                // ✅ Firebase-এর মাধ্যমে প্রতি রিকোয়েস্টের আগে ফ্রেশ টোকেন আনা হচ্ছে
-                // (Firebase অটোমেটিক টোকেন রিফ্রেশ করে মেমোরিতে রাখে)
                 const freshToken = await currentUser.getIdToken();
                 config.headers.authorization = `Bearer ${freshToken}`;
             }
@@ -46,7 +43,7 @@ const useAxiosSecure = () => {
             axiosSecure.interceptors.request.eject(requestInterceptor);
             axiosSecure.interceptors.response.eject(responseInterceptor);
         };
-    }, [navigate, logOut]);
+    }, [ navigate, logOut ]);
 
     return axiosSecure;
 };

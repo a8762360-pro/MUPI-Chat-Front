@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { FiSend, FiPaperclip, FiMoreVertical, FiCode, FiUser, FiX } from 'react-icons/fi';
+import  { useState, useEffect, useRef } from 'react';
+import { FiSend, FiPaperclip,  FiCode, FiUser, FiX } from 'react-icons/fi';
 import { useParams } from 'react-router';
 import UseAuth from '../../Hook/UseAuth';
 import { Bounce, ToastContainer, toast } from 'react-toastify';
@@ -214,7 +214,7 @@ const Chating = () => {
     return (
         <div
             style={{ backgroundImage: theme ? `url(${theme})` : 'none' }}
-            className="flex   flex-col rounded-2xl bg-center bg-cover border-2 border-whi h-164  max-h-screen overflow-hidden  relative"
+            className="flex   flex-col rounded-2xl bg-center bg-cover  h-164  max-h-screen overflow-hidden  relative"
         >
             {theme && <div className="absolute inset-0 bg-black/20 pointer-events-none" />}
 
