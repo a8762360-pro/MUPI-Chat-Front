@@ -13,6 +13,8 @@ import StudyBot from "../AiChatbot/AiChatbot";
 // import Dashbord from "../Dashbord/Dashbord";
 import DashLayout from "../Dashbord/Admin/DashLayout";
 import UserRequiest from "../Dashbord/Admin/userRequiest/UserRes";
+import GroupLayout from "../Groups/GroupeLayout";
+import GroupHome from "../Groups/home/Home";
 
 export const router = createBrowserRouter([
     {
@@ -84,6 +86,18 @@ export const router = createBrowserRouter([
                 element: <PrivateRoutes>
                     <UserRequiest></UserRequiest>
                 </PrivateRoutes>
+            }
+        ]
+    },
+    {
+        path: "groupes",
+        element: <PrivateRoutes>
+            <GroupLayout></GroupLayout>
+        </PrivateRoutes>,
+        children: [
+            {
+                index: true,
+                element: <GroupHome></GroupHome>
             }
         ]
     }

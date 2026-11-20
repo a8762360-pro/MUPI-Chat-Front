@@ -47,7 +47,7 @@ const HomeNavbar = () => {
                 </NavLink>
 
                 <NavLink
-                    to="/groups"
+                    to="/groupes"
                     className={getNavLinkClass}
                 >
                     <FaUsers className="text-2xl" title="Groups" />

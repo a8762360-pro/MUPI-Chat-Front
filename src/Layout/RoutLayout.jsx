@@ -3,7 +3,7 @@ import HomeNavbar from '../Sosial Sec/NavBar/HomeNavbar';
 
 const RoutLayout = () => {
     return (
-        <div>
+        <div className='bg-white'>
             <HomeNavbar></HomeNavbar>
             <Outlet></Outlet>
         </div>

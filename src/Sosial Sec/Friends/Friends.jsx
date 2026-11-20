@@ -88,7 +88,7 @@ const Friends = () => {
 
         try {
             setBusyId(targetUser.idCard);
-            const res = await useAxious.post("http://localhost:3000/friendRequest", newConvers);
+            const res = await useAxious.post("/friendRequest", newConvers);
             const createdItem = res.data?._id
                 ? res.data
                 : { ...newConvers, _id: res.data?.insertedId || Date.now() };
@@ -109,7 +109,7 @@ const Friends = () => {
 
         try {
             setBusyId(targetIdCard || reqItem._id);
-            await useAxious.delete(`http://localhost:3000/friendRequest/${user?.idCard}`);
+            await useAxious.delete(`/friendRequest/${user?.idCard}`);
             setMeReq((prev) => prev.filter((r) => r._id !== reqItem._id));
         } catch (err) {
             console.error("Error cancelling sent request:", err);
@@ -132,8 +132,8 @@ const Friends = () => {
 
         try {
             setBusyId(reqItem._id);
-            await useAxious.post("http://localhost:3000/conversations", convPayload);
-            await useAxious.delete(`http://localhost:3000/friendRequest/${reqItem._id}`);
+            await useAxious.post("/conversations", convPayload);
+            await useAxious.delete(`/friendRequest/${reqItem._id}`);
 
             setMyFriend((prev) => [ ...prev, convPayload ]);
             setFndRequests((prev) => prev.filter((r) => r._id !== reqItem._id));
@@ -149,7 +149,7 @@ const Friends = () => {
     const handleCancelRequest = async (reqId) => {
         try {
             setBusyId(reqId);
-            await useAxious.delete(`http://localhost:3000/friendRequest/${reqId}`);
+            await useAxious.delete(`/friendRequest/${reqId}`);
             setFndRequests((prev) => prev.filter((r) => r._id !== reqId));
         } catch (err) {
             console.error("Error cancelling friend request:", err);
@@ -200,7 +200,7 @@ const Friends = () => {
                 })
                 .catch(err => console.error("Error fetching conversations:", err));
 
-            useAxious.get(`http://localhost:3000/friendRequest/${user.idCard}`)
+            useAxious.get(`/friendRequest/${user.idCard}`)
                 .then(res => {
                     if (Array.isArray(res.data)) {
                         setFndRequests(res.data);
@@ -208,7 +208,7 @@ const Friends = () => {
                 })
                 .catch(err => console.error("Error fetching friend requests:", err));
 
-            useAxious.get(`http://localhost:3000/friendRequest/me/${user.idCard}`)
+            useAxious.get(`/friendRequest/me/${user.idCard}`)
                 .then(res => {
                     if (Array.isArray(res.data)) {
                         setMeReq(res.data);
@@ -227,7 +227,7 @@ const Friends = () => {
     );
 
     return (
-        <div className="max-w-6xl mx-auto px-4 py-6">
+        <div className="bg-white max-w-7xl mx-auto px-4 py-6">
             {/* Top Bar: Title & Search */}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
                 <div>

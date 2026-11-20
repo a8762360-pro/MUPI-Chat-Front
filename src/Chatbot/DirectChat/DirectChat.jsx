@@ -4,6 +4,7 @@ import useAxiosSecure from '../../Hook/UseAxiosSeceure';
 import UseAuth from '../../Hook/UseAuth';
 import { FaPaperPlane, FaImage, FaSmile } from 'react-icons/fa';
 import Option from './Option/Option';
+import DeleteSms from './DeleteSms/DeleteSms';
 
 const DirectChat = () => {
     const { user } = UseAuth();
@@ -52,19 +53,20 @@ const DirectChat = () => {
             });
     };
 
-    // const handleDeleteMessage = (smsObj) => {
-    //     setMessages(prev => prev.filter(m => m.timestamp !== smsObj.timestamp));
-    //     console.log(smsObj)
+    const handleDeleteMessage = (smsObj) => {
+        setMessages(prev => prev.filter(m => m.timestamp !== smsObj.timestamp));
+        console.log(smsObj)
 
-    //     axiosSecure.delete(`/conversations/${chatData.chatId}/messages/${smsObj.timestamp}`)
-    //         .then(res => {
-    //             console.log("Message deleted successfully", res.data);
-    //             window.dispatchEvent(new Event("inbox-updated"));
-    //         })
-    //         .catch(err => {
-    //             console.error("Failed to delete message:", err);
-    //         });
-    // };
+        axiosSecure.delete(`/conversations/${chatData.chatId}/messages/${smsObj.timestamp}`)
+        // axiosSecure.delete(`/conversations/${chatData.chatId}/messages/:timestamp`)
+            .then(res => {
+                console.log("Message deleted successfully", res.data);
+                window.dispatchEvent(new Event("inbox-updated"));
+            })
+            .catch(err => {
+                console.error("Failed to delete message:", err);
+            });
+    };
 
     useEffect(() => {
         axiosSecure.get(`/conversations/user/${chatId}`)
@@ -123,57 +125,13 @@ const DirectChat = () => {
             </header>
 
             {/* Messages Body / Scroll Area */}
-            <main className="flex-1 bg-gray-300 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-slate-200">
-                {messages.length > 0 ? (
-                    messages.map((msg, index) => {
-                        const isMe = msg.senderEmail === user?.email;
-                        // onchange(()=>())
-                        return (
-                            <div
-                                key={index}
-                                className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
-                            >
-                                {/* <div>
-                                    {
-                                        isMe && (
-                                            <div>
-                                                <button onClick={() => document.getElementById('smsRemove').showModal()} className='text-black m-2 text-2xl font-bold cursor-pointer  rounded-full'>:</button>
-                                                <dialog id="smsRemove" className="modal">
-                                                    <div className="modal-box flex flex-col">
-                                                        <button onClick={() => handleDeleteMessage(msg)} className="font-bold cursor-pointer">Delete message everyone</button>
-                                                        <button className="font-bold cursor-pointer">Remove message for you</button>
-                                                    </div>
-                                                    <form method="dialog" className="modal-backdrop">
-                                                        <button>close</button>
-                                                    </form>
-                                                </dialog>
-                                            </div>
-                                        )
-                                    }
-
-                                </div> */}
-
-                                <div className={`max-w-[70%] md:max-w-md px-4 py-3 rounded-2xl shadow-sm text-sm ${isMe
-                                    ? 'bg-blue-600 text-white rounded-br-none'
-                                    : 'bg-white text-slate-800 border border-slate-100 rounded-bl-none'
-                                    }`}>
-                                    <p className="break-words">{msg.sms}</p>
-                                    <span className={`block text-[10px] mt-1 text-right ${isMe ? 'text-blue-100' : 'text-slate-400'}`}>
-                                        {msg.timestamp ? new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Just now'}
-                                    </span>
-                                </div>
-                            </div>
-                        );
-                    })
-                ) : (
-                    <div className="h-full flex flex-col items-center justify-center text-slate-400 text-center">
-                        <p className="text-sm font-semibold">No messages yet</p>
-                        <p className="text-xs mt-1">Send a message to start conversation with {otherUser}</p>
-                    </div>
-                )}
-                <div ref={messagesEndRef} />
-            </main>
-
+            <DeleteSms
+                messages={messages}
+                user={user}
+                handleDeleteMessage={handleDeleteMessage}
+                otherUser={otherUser}
+                messagesEndRef={messagesEndRef}
+            />
             {/* Message Input Footer */}
             <form onSubmit={handleSendMessage} className="bg-white px-4 py-3 border-t border-slate-200 flex items-center gap-3">
                 <button type="button" className="text-slate-400 hover:text-blue-600 transition-colors p-2">

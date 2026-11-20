@@ -3,7 +3,7 @@ import { Outlet } from 'react-router'
 
 const FriendLayout = () => {
   return (
-    <div>
+    <div className='bg-white h-screen'>
       <Outlet></Outlet>
     </div>
   )
