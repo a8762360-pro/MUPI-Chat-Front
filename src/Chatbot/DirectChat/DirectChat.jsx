@@ -43,15 +43,28 @@ const DirectChat = () => {
                 if (res.data.modifiedCount > 0 || res.status === 200) {
                     setMessages([ ...messages, messageData ]);
                     setNewMessage("");
+                    window.dispatchEvent(new Event("inbox-updated"));
                     // console.log('data not post')
                 }
             })
             .catch(err => {
                 console.error("Error sending message:", err);
             });
-
-
     };
+
+    // const handleDeleteMessage = (smsObj) => {
+    //     setMessages(prev => prev.filter(m => m.timestamp !== smsObj.timestamp));
+    //     console.log(smsObj)
+
+    //     axiosSecure.delete(`/conversations/${chatData.chatId}/messages/${smsObj.timestamp}`)
+    //         .then(res => {
+    //             console.log("Message deleted successfully", res.data);
+    //             window.dispatchEvent(new Event("inbox-updated"));
+    //         })
+    //         .catch(err => {
+    //             console.error("Failed to delete message:", err);
+    //         });
+    // };
 
     useEffect(() => {
         axiosSecure.get(`/conversations/user/${chatId}`)
@@ -80,13 +93,13 @@ const DirectChat = () => {
                 console.error("Error fetching chat messages:", err);
             });
     }, [ otherUser, axiosSecure ])
- 
+
 
     return (
         <div className="flex flex-col h-[calc(100vh-5rem)] bg-slate-50 rounded-2xl shadow-xl overflow-hidden border border-slate-200">
 
             {/* Chat Header */}
-            <div className="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between shadow-sm">
+            <header className="bg-white px-6 py-4 border-b border-slate-200 flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3">
                     <div className="relative">
                         <div className="w-10 h-10 rounded-full  text-white flex items-center justify-center font-bold text-lg shadow-inner">
@@ -107,10 +120,10 @@ const DirectChat = () => {
                         <p className="text-xs text-emerald-600 font-medium">Active now</p>
                     </div>
                 </div>
-            </div>
+            </header>
 
             {/* Messages Body / Scroll Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-slate-200">
+            <main className="flex-1 bg-gray-300 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-slate-200">
                 {messages.length > 0 ? (
                     messages.map((msg, index) => {
                         const isMe = msg.senderEmail === user?.email;
@@ -120,6 +133,26 @@ const DirectChat = () => {
                                 key={index}
                                 className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
                             >
+                                {/* <div>
+                                    {
+                                        isMe && (
+                                            <div>
+                                                <button onClick={() => document.getElementById('smsRemove').showModal()} className='text-black m-2 text-2xl font-bold cursor-pointer  rounded-full'>:</button>
+                                                <dialog id="smsRemove" className="modal">
+                                                    <div className="modal-box flex flex-col">
+                                                        <button onClick={() => handleDeleteMessage(msg)} className="font-bold cursor-pointer">Delete message everyone</button>
+                                                        <button className="font-bold cursor-pointer">Remove message for you</button>
+                                                    </div>
+                                                    <form method="dialog" className="modal-backdrop">
+                                                        <button>close</button>
+                                                    </form>
+                                                </dialog>
+                                            </div>
+                                        )
+                                    }
+
+                                </div> */}
+
                                 <div className={`max-w-[70%] md:max-w-md px-4 py-3 rounded-2xl shadow-sm text-sm ${isMe
                                     ? 'bg-blue-600 text-white rounded-br-none'
                                     : 'bg-white text-slate-800 border border-slate-100 rounded-bl-none'
@@ -139,7 +172,7 @@ const DirectChat = () => {
                     </div>
                 )}
                 <div ref={messagesEndRef} />
-            </div>
+            </main>
 
             {/* Message Input Footer */}
             <form onSubmit={handleSendMessage} className="bg-white px-4 py-3 border-t border-slate-200 flex items-center gap-3">

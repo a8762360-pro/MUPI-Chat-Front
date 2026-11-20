@@ -1,10 +1,9 @@
-import React from 'react';
 import { Outlet } from 'react-router';
 import Inbox from './Inbox/Inbox';
 import Navbar from './Navbar/Navbar';
 
 const InboxLayout = () => {
-    
+
     return (
         <div className='bg-slate-100'>
             <Navbar></Navbar>

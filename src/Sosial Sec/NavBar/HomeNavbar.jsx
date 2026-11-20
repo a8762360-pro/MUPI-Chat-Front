@@ -16,10 +16,10 @@ const HomeNavbar = () => {
     return (
         <div className="navbar bg-emerald-900 shadow-md px-15 sticky top-0 z-50 justify-between">
             <div className="flex items-center gap-2">
-                <img className='h-10 w-10 rounded-full' src={muliLogo} alt="" />
                 <Link to="/" className="text-3xl font-extrabold text-white tracking-wider">
-                    MUPI
+                <img className='h-10 w-10 rounded-full' src={muliLogo} alt="" />
                 </Link>
+                    <h1 className='text-4xl font-bold'>MUPI Circle</h1>
                 {/* <div className="relative hidden md:block">
                     <input
                         type="text"
@@ -73,8 +73,8 @@ const HomeNavbar = () => {
                         </div>
                     </div>
                     <ul tabIndex={0} className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-xl w-56 border border-gray-100">
-                        <li className="font-semibold px-3 py-2 text-gray-700">
-                            {user?.name || user?.email?.split('@')[ 0 ] || "User"}
+                        <li className="font-semibold px-3 py-2 ">
+                            {user?.name || "Not user"}
                         </li>
                         <div className="divider my-0"></div>
                         <li>
@@ -90,6 +90,15 @@ const HomeNavbar = () => {
                                         Registation
                                     </NavLink>
                                 </div>
+                            }
+                        </li>
+                        <li>
+                            {
+                                user?.role === "admin" ?  
+                                    <div>
+                                        <NavLink to="dashbord">Dashbord</NavLink>
+                                    </div> : ""
+                                
                             }
                         </li>
                     </ul>

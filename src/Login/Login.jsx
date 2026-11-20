@@ -44,7 +44,7 @@ const Login = () => {
                 });
 
                 setTimeout(() => {
-                    navigate("/");
+                    navigate("/inbox");
                 }, 1500);
             })
             .catch((err) => {

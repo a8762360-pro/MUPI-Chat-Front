@@ -8,66 +8,77 @@ import Profile from './Profile/Profile';
 const Inbox = () => {
     const { user } = UseAuth();
     const [groups, setGroups] = useState([]);
-    
     const [convers, setConvers] = useState([]);
-    const [allUsers, setAllUsers] = useState([]); 
-    // console.log(allUsers)
+    const [allUsers, setAllUsers] = useState([]);
     const [searchTerm, setSearchTerm] = useState("");
     const axiosSeceure = useAxiosSecure();
-    const [freiendId, setFriendID] = useState("");
-
+    
     useEffect(() => {
         if (!user?.email) return;
 
-        // Fetch Groups
-        axiosSeceure.get(`/allGroups/user/${user?.email}`)
-            .then(res => {
-                setGroups(res.data);
-            })
-            .catch(err => {
-                console.error("Error fetching user groups:", err);
-            });
+         const fetchChats = () => {
+            if (document.hidden) return;
 
-        // Fetch Direct Conversations
-        axiosSeceure.get(`/conversations/${user?.idCard}`)
-            .then(res => {
-                setConvers(res.data);
-                console.log(res.data)
-            })
-            .catch(err => {
-                console.error("Error fetching conversations:", err);
-            });
+            axiosSeceure.get(`/allGroups/user/${user?.email}`)
+                .then(res => setGroups(res.data || []))
+                .catch(err => console.error("Error fetching user groups:", err));
 
+            if (user?.idCard) {
+                axiosSeceure.get(`/conversations/${user?.idCard}`)
+                    .then(res => setConvers(res.data || []))
+                    .catch(err => console.error("Error fetching conversations:", err));
+            }
+        };
+
+        fetchChats();
+        // নিজের মেসেজ সাথে সাথে আপডেট হওয়ার জন্য
+        window.addEventListener("inbox-updated", fetchChats);
+      
+        return () => {
+            window.removeEventListener("inbox-updated", fetchChats);
+        };
+    }, [user?.email, user?.idCard, axiosSeceure]);
+    useEffect(() => {
         axiosSeceure.get("/users")
             .then(res => {
-                setAllUsers(res.data);
-                console.log(res.data)
+                setAllUsers(res.data || []);
             })
             .catch(err => {
                 console.error("Error fetching all users:", err);
             });
-    }, [user,  axiosSeceure]);
+    }, [axiosSeceure]);
 
-    const filteredGroups = groups.filter(group =>
-        group.name?.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const allChats = [...groups, ...convers].sort((a, b) => {
+        const lastMsgA = a.messages?.[a.messages.length - 1];
+        const lastMsgB = b.messages?.[b.messages.length - 1];
 
-    const filteredConversations = convers.filter(c => {
-        const otherUserEmail = c.participants?.find(email => email !== user?.email);
-      
-        // setFriendID(otherUserEmail)
-        const otherUserObj = allUsers.find(u => u.email === otherUserEmail);
-        const displayName = otherUserObj?.name || otherUserEmail || "";
-        
-        return displayName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-               otherUserEmail?.toLowerCase().includes(searchTerm.toLowerCase());
+        const timeA = new Date(a.updatedAt || lastMsgA?.timestamp || a.createdAt || 0).getTime();
+        const timeB = new Date(b.updatedAt || lastMsgB?.timestamp || b.createdAt || 0).getTime();
+
+        return (isNaN(timeB) ? 0 : timeB) - (isNaN(timeA) ? 0 : timeA);
     });
-    // console.log(otherUserEmail)
+
+    const filteredChats = allChats.filter(c => {
+        const query = searchTerm.trim().toLowerCase();
+        if (!query) return true;
+
+        if (c.groupId) {
+            return c.name?.toLowerCase().includes(query);
+        }
+
+        const otherUserId = c.participants?.find(id => id !== user?.idCard);
+        const otherUserObj = c.friendInfo || allUsers.find(u => u.idCard === otherUserId);
+        const displayName = otherUserObj?.name || otherUserId || "";
+
+        return (
+            displayName.toLowerCase().includes(query) ||
+            otherUserId?.toString().toLowerCase().includes(query)
+        );
+    });
 
     return (
         <aside className="h-[calc(100vh-5rem)] max-h-screen bg-white flex flex-col rounded-2xl backdrop-blur-xl p-4 shadow-xl shadow-slate-100 transition-all overflow-hidden">
 
-            {/* Header Section */}
             <div className="mb-4 flex items-center justify-between px-2 pt-1">
                 <div>
                     <div className="flex items-center gap-1.5 text-emerald-600">
@@ -78,10 +89,9 @@ const Inbox = () => {
                         Messages
                     </h2>
                 </div>
-                <Profile></Profile>
+                <Profile />
             </div>
 
-            {/* Search Box */}
             <div className="relative mb-5">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 transition-colors" size={18} />
                 <input
@@ -93,18 +103,18 @@ const Inbox = () => {
                 />
             </div>
 
-            {/* List Container (Groups & Direct Chats combined in scroll) */}
-            <div className="flex-1 space-y-4 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 hover:scrollbar-thumb-slate-300 pr-1">
+            <div className="flex-1 space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 hover:scrollbar-thumb-slate-300 pr-1">
+                {filteredChats.length > 0 ? (
+                    filteredChats.map((c, index) => {
+                        const isGroup = (c.groupId);
+                        const lastMsgObj = c.messages?.[c.messages.length - 1];
+                        const lastText = c.lastMessage || lastMsgObj?.sms;
 
-                {/* 1. Groups Section */}
-                {filteredGroups.length > 0 && (
-                    <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">Groups</p>
-                        <div className="space-y-2">
-                            {filteredGroups.map((d, index) => (
+                        if (isGroup) {
+                            return (
                                 <NavLink
-                                    to={`chating/${encodeURIComponent(d.groupId)}`}
-                                    key={d._id || index}
+                                    to={`chating/${encodeURIComponent(c.groupId)}`}
+                                    key={c._id || index}
                                     className={({ isActive }) =>
                                         `group relative flex items-center gap-3.5 p-3 rounded-2xl transition-all duration-300 ${isActive
                                             ? 'bg-gradient-to-r from-blue-600 to-blue-400 text-white shadow-lg shadow-blue-600/25'
@@ -115,96 +125,84 @@ const Inbox = () => {
                                     {({ isActive }) => (
                                         <>
                                             {isActive && (
-                                                <span className="absolute -left-1 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-r-full shadow-sm" />
+                                                <span className="absolute -left-1 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-r-full" />
                                             )}
 
                                             <div className="relative shrink-0">
-                                                <div>
-                                                    <img className='h-10 w-10 rounded-full object-cover' src={d.photo} alt="" />
-                                                </div>
+                                                <img className='h-11 w-11 rounded-full object-cover shadow-sm' src={c.photo} alt={c.name} />
                                                 <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
                                             </div>
 
                                             <div className="flex-1 min-w-0">
-                                                <h1 className="font-bold text-sm truncate capitalize tracking-wide">
-                                                    {d.name}
-                                                </h1>
-                                                <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-emerald-100' : 'text-slate-400'}`}>
-                                                    Click to open conversation
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <h1 className="font-bold text-sm truncate capitalize tracking-wide">
+                                                        {c.name}
+                                                    </h1>
+                                                    <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md shrink-0 ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                                                        Group
+                                                    </span>
+                                                </div>
+                                                <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
+                                                    {lastText || "Click to open conversation"}
                                                 </p>
                                             </div>
                                         </>
                                     )}
                                 </NavLink>
-                            ))}
-                        </div>
-                    </div>
-                )}
+                            );
+                        }
 
-                {/* 2. Direct Messages (DM) Section */}
-                {filteredConversations.length > 0 && (
-                    <div className="mt-4">
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 mb-2">Direct Messages</p>
-                        <div className="space-y-2">
-                            {filteredConversations.map((c, index) => {
-                                // নিজের ইমেইল বাদ দিয়ে অপর ইউজারের ইমেইল বের করা
-                                const otherUserEmail = c.participants?.find(idCard => idCard !== user?.idCard);
-                                
-                                const otherUserObj = allUsers.find(u => u.idCard === otherUserEmail);
-                                const displayName = otherUserObj?.name || otherUserObj?.name || otherUserEmail?.split('@')[0];
-                                const displayImage = otherUserObj?.imageName || otherUserObj?.image;
+                        const otherUserId = c.participants?.find(idCard => idCard !== user?.idCard);
+                        const otherUserObj = c.friendInfo || allUsers.find(u => u.idCard === otherUserId);
+                        const displayName = otherUserObj?.name || otherUserId || "User";
+                        const displayImage = otherUserObj?.imageName || otherUserObj?.image;
 
-                                return (
-                                    <NavLink
-                                        to={`directChat/${encodeURIComponent(c.chatId)}`}
-                                        key={c._id || index}
-                                        className={({ isActive }) =>
-                                            `group relative flex items-center gap-3.5 p-3 rounded-2xl transition-all duration-300 ${isActive
-                                                ? 'bg-gradient-to-r from-blue-600 to-blue-400 text-white shadow-lg shadow-blue-600/25'
-                                                : 'hover:bg-slate-50 text-slate-700 hover:shadow-sm'
-                                            }`
-                                        }
-                                    >
-                                        {({ isActive }) => (
-                                            <>
-                                                {isActive && (
-                                                    <span className="absolute -left-1 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-r-full shadow-sm" />
-                                                )}
-
-                                                <div className="relative shrink-0">
-                                                    {displayImage ? (
-                                                        <img 
-                                                            src={displayImage} 
-                                                            alt={displayName} 
-                                                            className="h-11 w-11 rounded-full object-cover shadow-sm" 
-                                                        />
-                                                    ) : (
-                                                        <div className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-base shadow-inner ${isActive ? 'bg-white/20 text-white backdrop-blur-md' : 'bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-800'}`}>
-                                                            {displayName ? displayName.charAt(0).toUpperCase() : "U"}
-                                                        </div>
-                                                    )}
-                                                    <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
-                                                </div>
-
-                                                <div className="flex-1 min-w-0">
-                                                    <h1 className="font-bold text-sm truncate tracking-wide">
-                                                        {displayName}
-                                                    </h1>
-                                                    <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
-                                                        Click to chat
-                                                    </p>
-                                                </div>
-                                            </>
+                        return (
+                            <NavLink
+                                to={`directChat/${encodeURIComponent(c.chatId)}`}
+                                key={c._id || index}
+                                className={({ isActive }) =>
+                                    `group relative flex items-center gap-3.5 p-3 rounded-2xl transition-all duration-300 ${isActive
+                                        ? 'bg-gradient-to-r from-blue-600 to-blue-400 text-white shadow-lg shadow-blue-600/25'
+                                        : 'hover:bg-slate-50 text-slate-700 hover:shadow-sm'
+                                    }`
+                                }
+                            >
+                                {({ isActive }) => (
+                                    <>
+                                        {isActive && (
+                                            <span className="absolute -left-1 top-1/2 h-6 w-1.5 -translate-y-1/2 rounded-r-full " />
                                         )}
-                                    </NavLink>
-                                );
-                            })}
-                        </div>
-                    </div>
-                )}
 
-                {/* Empty State if nothing found */}
-                {filteredGroups.length === 0 && filteredConversations.length === 0 && (
+                                        <div className="relative shrink-0">
+                                            {displayImage ? (
+                                                <img
+                                                    src={displayImage}
+                                                    alt={displayName}
+                                                    className="h-11 w-11 rounded-full object-cover shadow-sm"
+                                                />
+                                            ) : (
+                                                <div className={`h-11 w-11 rounded-full flex items-center justify-center font-bold text-base shadow-inner ${isActive ? 'bg-white/20 text-white backdrop-blur-md' : 'bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-800'}`}>
+                                                    {displayName ? displayName.charAt(0).toUpperCase() : "U"}
+                                                </div>
+                                            )}
+                                            <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+                                        </div>
+
+                                        <div className="flex-1 min-w-0">
+                                            <h1 className="font-bold text-sm truncate tracking-wide">
+                                                {displayName}
+                                            </h1>
+                                            <p className={`text-xs truncate mt-0.5 ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>
+                                                {lastText || "Click to chat"}
+                                            </p>
+                                        </div>
+                                    </>
+                                )}
+                            </NavLink>
+                        );
+                    })
+                ) : (
                     <div className="flex flex-col items-center justify-center py-12 text-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 mb-3">
                             <MessageSquarePlus size={22} />

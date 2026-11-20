@@ -9,6 +9,10 @@ import Chating from "../Chatbot/chating/Chating";
 import Home from "../Sosial Sec/Home/Home";
 import Friends from "../Sosial Sec/Friends/Friends";
 import DirectChat from "../Chatbot/DirectChat/DirectChat";
+import StudyBot from "../AiChatbot/AiChatbot";
+// import Dashbord from "../Dashbord/Dashbord";
+import DashLayout from "../Dashbord/Admin/DashLayout";
+import UserRequiest from "../Dashbord/Admin/userRequiest/UserRes";
 
 export const router = createBrowserRouter([
     {
@@ -28,7 +32,9 @@ export const router = createBrowserRouter([
         },
         {
             path: "/friends",
-            element: <Friends></Friends>
+            element: <PrivateRoutes>
+                <Friends></Friends>
+            </PrivateRoutes>
         },
         ]
     },
@@ -56,6 +62,27 @@ export const router = createBrowserRouter([
                 path: "directChat/:chatId",
                 element: <PrivateRoutes>
                     <DirectChat></DirectChat>
+                </PrivateRoutes>
+            },
+            {
+                path: "aiChatbot",
+                element: <StudyBot></StudyBot>
+            }
+        ]
+    }, {
+        path: "/dashbord",
+        element: <PrivateRoutes>
+            <DashLayout></DashLayout>
+        </PrivateRoutes>,
+        children: [
+            {
+                index : true,
+                element : <UserRequiest></UserRequiest>
+            },
+            {
+                path: "userRequiest",
+                element: <PrivateRoutes>
+                    <UserRequiest></UserRequiest>
                 </PrivateRoutes>
             }
         ]

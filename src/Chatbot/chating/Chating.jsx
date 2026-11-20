@@ -1,5 +1,5 @@
-import  { useState, useEffect, useRef } from 'react';
-import { FiSend, FiPaperclip,  FiCode, FiUser, FiX } from 'react-icons/fi';
+import { useState, useEffect, useRef } from 'react';
+import { FiSend, FiPaperclip, FiCode, FiUser, FiX } from 'react-icons/fi';
 import { useParams } from 'react-router';
 import UseAuth from '../../Hook/UseAuth';
 import { Bounce, ToastContainer, toast } from 'react-toastify';
@@ -57,7 +57,7 @@ const Chating = () => {
                 setAllPeople(res.data || []);
             })
             .catch(err => console.error("Error fetching users:", err));
-    }, [ groupID ]);
+    }, [ groupID, axiosSeceure ]);
 
     // Auto Scroll Down
     useEffect(() => {
@@ -95,6 +95,9 @@ const Chating = () => {
         setSelectedFile(null); // ফাইল পাঠানোর পর ক্লিয়ার করে দেওয়া হলো
 
         axiosSeceure.post(`/allGroups/${encodeURIComponent(groupID)}/messages`, newMessage)
+            .then(res => {
+                window.dispatchEvent(new Event("inbox-updated"));
+            })
             .catch(err => console.error("Failed to save message:", err));
     };
 
@@ -214,7 +217,7 @@ const Chating = () => {
     return (
         <div
             style={{ backgroundImage: theme ? `url(${theme})` : 'none' }}
-            className="flex   flex-col rounded-2xl bg-center bg-cover  h-164  max-h-screen overflow-hidden  relative"
+            className="flex   flex-col rounded-2xl bg-center bg-cover  h-166  max-h-screen overflow-hidden  relative"
         >
             {theme && <div className="absolute inset-0 bg-black/20 pointer-events-none" />}
 
@@ -241,7 +244,7 @@ const Chating = () => {
                             </span>
                         </p>
                     </div>
-                </div>         
+                </div>
             </div>
 
             {/* ---------- Chat Body ---------- */}

@@ -1,21 +1,10 @@
 import UseAuth from "../../Hook/UseAuth";
-import emptyPP from '../../assets/emptyPP.webp'
-import mupiLogo from "../../assets/mupi.webp"
-import HomeNavbar from "../NavBar/HomeNavbar";
+
 
 const Home = () => {
-    const { user, logOut } = UseAuth();
+    const { user } = UseAuth();
     console.log(user)
-    // const navigate = useNavigate();
-    const items = [
-        { title: "Chat", text: "বন্ধু আর শিক্ষকদের সাথে কথা বলুন।" },
-        { title: "Notice", text: "institute এর সব নোটিশ এক জায়গায়।" },
-        { title: "Group", text: "নিজের department এর group এ যোগ দিন।" },
-    ];
-
-    // const handleLogout = () => {
-    //     logOut(user.email)
-    // }
+  
 
     return (
         <div className="min-h-screen bg-stone-50 text-stone-800" style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}>
@@ -32,20 +21,7 @@ const Home = () => {
                 </a>
             </section>
 
-            {/* Features */}
-            <section className="mx-auto grid max-w-5xl gap-6 px-5 pb-20 sm:grid-cols-3">
-                {items.map(({ title, text }) => (
-                    <div key={title} className="rounded-xl border border-stone-200 bg-white p-6 text-center">
-                        <h3 className="text-lg font-semibold text-emerald-900">{title}</h3>
-                        <p className="mt-1 text-stone-600">{text}</p>
-                    </div>
-                ))}
-            </section>
-
-            {/* Footer */}
-            <footer className="border-t border-stone-200 py-5 text-center text-sm text-stone-500 mt-15">
-                © {new Date().getFullYear()} Munshigonj Polytechnic Institute
-            </footer>
+           
         </div>
     );
 };

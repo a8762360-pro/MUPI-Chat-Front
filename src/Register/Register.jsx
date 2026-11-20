@@ -18,7 +18,7 @@ const DEPARTMENTS = [
     "Electro Medical Technology",
 ];
 
-const SEMESTERS = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"];
+const SEMESTERS = [ "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th" ];
 
 const inputCls =
     "w-full rounded-2xl border border-stone-200 bg-stone-50/50 px-4 py-3 text-sm font-medium text-stone-800 outline-none transition-all duration-300 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-600/10";
@@ -33,10 +33,10 @@ const Field = ({ label, id, children }) => (
 );
 
 const Register = () => {
-    const [status, setStatus] = useState("student");
-    const [show, setShow] = useState(false);
-    const [agree, setAgree] = useState(false);
-    const [error, setError] = useState("");
+    const [ status, setStatus ] = useState("student");
+    const [ show, setShow ] = useState(false);
+    const [ agree, setAgree ] = useState(false);
+    const [ error, setError ] = useState("");
     const { createUser } = useContext(AuthContext);
 
     const navigate = useNavigate();
@@ -44,14 +44,12 @@ const Register = () => {
     const handleSubmit = (e) => {
         e.preventDefault();
         setError("");
-
         if (!agree) {
             const errMsg = "অবশ্যই নিয়মাবলীতে সম্মত হন।";
             setError(errMsg);
             toast.error(errMsg);
             return;
         }
-
         const role = status;
         const name = e.target.name.value;
         const idCard = e.target.id.value;
@@ -79,44 +77,19 @@ const Register = () => {
             department,
             semester,
         };
-
-        // Firebase account creation
-        createUser(email, password)
-            .then((res) => {
-                const user = res.user;
-
-                if (user) {
-                    toast.success("Firebase account successfully created!");
-
-                    const userFullData = {
-                        uid: user.uid,
-                        ...newUserData,
-                        createdAt: new Date(),
-                    };
-
-                    // Send user data to backend database
-                    axios
-                        .post("http://localhost:3000/users", userFullData)
-                        .then(() => {
-                            toast.success("Data saved successfully!");
-                            e.target.reset();
-                            setAgree(false);
-                            navigate("/inbox");
-                        })
-                        .catch((err) => {
-                            console.error("Database Save Error:", err);
-                            const errMsg = "Database error: " + err.message;
-                            setError(errMsg);
-                            toast.error(errMsg);
-                        });
-                }
+        axios.post("http://localhost:3000/userRequiest", newUserData)
+            .then(res => {
+                alert("Your requiest successfully submit!!")
+                console.log(res.data)
+                navigate("/")
+            }).catch(err => {
+                console.log(err)
+                alert(err)
             })
-            .catch((err) => {
-                console.error("Firebase Auth Error:", err);
-                const errMsg = "Account creation failed: " + err.message;
-                setError(errMsg);
-                toast.error(errMsg);
-            });
+
+
+
+
     };
 
     const roles = [
@@ -124,23 +97,18 @@ const Register = () => {
         { key: "teacher", label: "Teacher", icon: FaChalkboardTeacher },
     ];
 
-    const perks = [
-        "Department group এ সবার সাথে কথা বলুন",
-        "Notice সবার আগে পান",
-        "শিক্ষকদের সাথে সরাসরি যোগাযোগ",
-    ];
 
     return (
         <div
             className="flex justify-center  to-emerald-50/30 text-stone-800"
             style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}
         >
-            
+
 
             {/* Right: Registration Form Container */}
             <section className="flex w-full items-center justify-center p-4 sm:p-8 lg:w-[560px] lg:shrink-0">
                 <div className="w-full max-w-md bg-white/80 backdrop-blur-xl border border-stone-200/80 rounded-3xl shadow-xl shadow-stone-200/50 p-6 sm:p-8">
-                    
+
                     {/* Mobile Logo */}
                     <div className="mb-6 flex items-center gap-3 lg:hidden">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950 font-bold text-amber-400 text-base shadow-sm">
@@ -169,11 +137,10 @@ const Register = () => {
                                     key={key}
                                     type="button"
                                     onClick={() => setStatus(key)}
-                                    className={`flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
-                                        status === key
-                                            ? "bg-white text-emerald-900 shadow-sm"
-                                            : "text-stone-500 hover:text-stone-700"
-                                    }`}
+                                    className={`flex items-center justify-center gap-2 rounded-xl py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${status === key
+                                        ? "bg-white text-emerald-900 shadow-sm"
+                                        : "text-stone-500 hover:text-stone-700"
+                                        }`}
                                 >
                                     <Icon size={15} />
                                     {label}
