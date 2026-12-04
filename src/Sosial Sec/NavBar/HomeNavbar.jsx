@@ -19,7 +19,7 @@ const HomeNavbar = () => {
                 <Link to="/" className="text-3xl font-extrabold text-white tracking-wider">
                 <img className='h-10 w-10 rounded-full' src={muliLogo} alt="" />
                 </Link>
-                    <h1 className='text-4xl font-bold'>MUPI Circle</h1>
+                    <h1 className='text-4xl text-white font-bold'>MUPI Circle</h1>
                 {/* <div className="relative hidden md:block">
                     <input
                         type="text"

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import useAxiosSecure from '../../Hook/UseAxiosSeceure';
-import { FaCommentDots, FaSearch, FaUserPlus, FaUserCheck, FaTimes } from 'react-icons/fa';
+import { FaCommentDots, FaSearch, FaUserPlus, FaUserCheck } from 'react-icons/fa';
 import { useNavigate } from 'react-router';
 import UseAuth from '../../Hook/UseAuth';
-import { Bounce, toast, ToastContainer } from 'react-toastify';
+import { Bounce,ToastContainer } from 'react-toastify';
 
 const Friends = () => {
     const navigation = useNavigate();
@@ -13,12 +13,13 @@ const Friends = () => {
     const [ allUsers, setAllUsers ] = useState([]);
     const [ searchTerm, setSearchTerm ] = useState("");
     const [ myFriend, setMyFriend ] = useState([]);
+    console.log(myFriend)
     const [ fndRequests, setFndRequests ] = useState([]);
     const [ busyId, setBusyId ] = useState(null);
     const [ meReq, setMeReq ] = useState([]);
+    console.log(allUsers)
 
 
-    // চেক করবে এই ইউজারটা আমার friend list-এ আছে কি না
     const isAlreadyFriend = (targetUser) => {
         return myFriend.some((f) => {
             if (typeof f === "string") {
@@ -35,7 +36,6 @@ const Friends = () => {
         });
     };
 
-    // আমি এই ইউজারকে রিকোয়েস্ট পাঠিয়েছি কি না (পাঠালে ওই request অবজেক্টটা রিটার্ন করবে)
     const getSentRequestItem = (targetUser) => {
         if (!targetUser?.idCard && !targetUser?.email) return null;
 
@@ -54,7 +54,6 @@ const Friends = () => {
         }) || null;
     };
 
-    // request অবজেক্ট থেকে অপর ইউজারের তথ্য বের করা
     const getRequestUser = (reqItem) => {
         const otherIdCard = Array.isArray(reqItem.participants)
             ? reqItem.participants.find((id) => id && id !== user?.idCard)
@@ -102,7 +101,6 @@ const Friends = () => {
         }
     };
 
-    // আমি যে রিকোয়েস্ট পাঠিয়েছি সেটা বাতিল (Cancel) করা
     const handleCancelSentRequest = async (reqItem, targetIdCard) => {
         console.log(reqItem)
         if (!reqItem?._id) return;
@@ -118,7 +116,6 @@ const Friends = () => {
         }
     };
 
-    // Request Accept করলে friend/conversation তৈরি হবে এবং incoming request লিস্ট থেকে সরে যাবে
     const handleAcceptRequest = async (reqItem) => {
         const reqUser = getRequestUser(reqItem);
         if (!user?.idCard || !reqUser?.idCard) return;
@@ -145,7 +142,6 @@ const Friends = () => {
         }
     };
 
-    // Incoming Request Cancel / Reject করলে ডিলিট হয়ে লিস্ট থেকে সরে যাবে
     const handleCancelRequest = async (reqId) => {
         try {
             setBusyId(reqId);
@@ -284,9 +280,7 @@ const Friends = () => {
                                             alt={reqUser.name}
                                             className="w-full h-full object-cover"
                                         />
-                                        <span className="absolute top-2 left-2 bg-blue-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                                            Request
-                                        </span>
+                                        
                                     </div>
 
                                     <div className="p-3 flex flex-col flex-grow justify-between gap-3">
@@ -294,9 +288,7 @@ const Friends = () => {
                                             <h3 className="font-semibold text-gray-900 text-sm truncate">
                                                 {reqUser.name}
                                             </h3>
-                                            <p className="text-xs text-gray-500 truncate">
-                                                {reqUser.email}
-                                            </p>
+                                         
                                         </div>
 
                                         <div className="flex flex-col gap-1.5">
@@ -347,27 +339,17 @@ const Friends = () => {
                                         alt={u.name || "User"}
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                                     />
-                                    {/* {isFriend && (
-                                        <span className="absolute top-2 right-2 bg-emerald-600 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
-                                            Friend
-                                        </span>
-                                    )} */}
-                                    {/* {!isFriend && sentReqItem && (
-                                        <span className="absolute top-2 right-2 bg-amber-500 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full shadow-sm">
-                                            Requested
-                                        </span>
-                                    )} */}
+                                 
                                 </div>
 
                                 {/* Info & Buttons Body */}
                                 <div className="p-3 flex flex-col justify-between flex-grow gap-2">
-                                    <div>
+                                    <div className=''>
                                         <h3 className="font-semibold text-gray-900 text-sm truncate">
                                             {u.name || u.email?.split('@')[ 0 ]}
                                         </h3>
-                                        <p className="text-xs text-gray-500 truncate">
-                                            {u.email}
-                                        </p>
+                                        
+                                       
                                     </div>
 
                                     {/* Action Buttons */}
@@ -395,9 +377,9 @@ const Friends = () => {
                                                 type="button"
                                                 disabled={isBusy}
                                                 onClick={() => handleAddFriend(u)}
-                                                className="btn btn-xs bg-blue-600 hover:bg-blue-200 hover:text-black border-none rounded-md font-semibold gap-1.5 w-full"
+                                                className="btn btn-xs bg-blue-600 hover:bg-blue-200 text-white hover:text-black border-none rounded-md font-semibold gap-1.5 w-full"
                                             >
-                                                <FaUserPlus className="text-xs" />
+                                                <FaUserPlus className="text-xs " />
                                                 {isBusy ? "Sending..." : "Add Friend"}
                                             </button>
                                         )}

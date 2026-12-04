@@ -1,4 +1,4 @@
-import React, { useState, useContext } from "react";
+import { useState, useContext } from "react";
 import {
     Eye,
     EyeOff,
@@ -9,17 +9,17 @@ import { NavLink, useNavigate } from "react-router";
 import { AuthContext } from "../AuthContext/AuthContext";
 import { Bounce, toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import axios from "axios";
 
 const Login = () => {
-    const [show, setShow] = useState(false);
-    const [error, setError] = useState("");
+    const [ show, setShow ] = useState(false);
+    const [ error, setError ] = useState("");
     const { EmailPassLogin } = useContext(AuthContext);
     const navigate = useNavigate();
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        setError(""); // রিসেট এরর
-
+        setError(""); 
         const email = e.target.email.value;
         const password = e.target.password.value;
 
@@ -28,47 +28,54 @@ const Login = () => {
             return;
         }
 
-        EmailPassLogin(email, password)
-            .then((res) => {
-                const user = res.user;
+        const resuser = await EmailPassLogin(email, password)
 
-                toast.success("Your login was successful!", {
-                    position: "top-center",
-                    autoClose: 3000,
-                    hideProgressBar: false,
-                    closeOnClick: true,
-                    pauseOnHover: true,
-                    draggable: true,
-                    theme: "light",
-                    transition: Bounce,
-                });
+        const fuser = resuser.user;
+        console.log(fuser)
 
-                setTimeout(() => {
-                    navigate("/inbox");
-                }, 1500);
-            })
-            .catch((err) => {
-                console.error(err);
-                setError(err.message);
-                toast.error(err.message || "Failed to log in!");
-            });
-    };
+        toast.success("Your login was successful!", {
+            position: "top-center",
+            autoClose: 3000,
+            hideProgressBar: false,
+            closeOnClick: true,
+            pauseOnHover: true,
+            draggable: true,
+            theme: "light",
+            transition: Bounce,
+        });
+
+        const userpromise = await axios.get(`https://mupicircle.vercel.app/users/${fuser.email}`, {
+            headers: {
+                authorization: `Bearer ${fuser.accessToken}`
+            }
+        })
+
+        const user = userpromise.data;
+
+        console.log("promise", user)
+
+
+        setTimeout(() => {
+            navigate(user?.role === "admin" ? "/dashbord" : "/inbox");
+        }, 1500);
+
+    }
+
 
     return (
         <div
             className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-50 via-stone-50 to-emerald-50/30 p-4 text-stone-800"
             style={{ fontFamily: "'Hind Siliguri', system-ui, sans-serif" }}
         >
-            {/* Login Card Container */}
             <div className="w-full max-w-md bg-white/80 backdrop-blur-xl border border-stone-200/80 rounded-3xl shadow-xl shadow-stone-200/50 p-8 sm:p-10 transition-all">
-                
-                {/* Brand / Header Section */}
+
+              
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                         <Sparkles size={13} className="animate-pulse" />
                         <span>Institute Portal</span>
                     </div>
-                    
+
                     <h1 className="text-3xl font-black tracking-tight text-emerald-950">
                         Welcome Back
                     </h1>
@@ -77,9 +84,9 @@ const Login = () => {
                     </p>
                 </div>
 
-                {/* Form Section */}
+
                 <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                    
+
                     {/* Email Field */}
                     <div>
                         <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-stone-600">
@@ -93,7 +100,7 @@ const Login = () => {
                         />
                     </div>
 
-                    {/* Password Field */}
+                   
                     <div>
                         <div className="mb-2 flex items-center justify-between">
                             <label htmlFor="password" className="text-xs font-bold uppercase tracking-wider text-stone-600">
@@ -124,7 +131,6 @@ const Login = () => {
                         </div>
                     </div>
 
-                    {/* Error Alert Message */}
                     {error && (
                         <div
                             role="alert"
@@ -134,7 +140,6 @@ const Login = () => {
                         </div>
                     )}
 
-                    {/* Submit Button */}
                     <button
                         type="submit"
                         className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-900 py-4 font-bold text-white shadow-lg shadow-emerald-900/20 transition-all duration-300 hover:bg-emerald-800 hover:shadow-xl hover:shadow-emerald-900/30 active:scale-[0.99] cursor-pointer"
@@ -144,7 +149,6 @@ const Login = () => {
                     </button>
                 </form>
 
-                {/* Footer Register Link */}
                 <p className="mt-8 text-center text-sm font-medium text-stone-500">
                     নতুন User?{" "}
                     <NavLink
@@ -156,7 +160,7 @@ const Login = () => {
                 </p>
             </div>
 
-            {/* Toast Container */}
+          
             <ToastContainer
                 position="top-center"
                 autoClose={3000}

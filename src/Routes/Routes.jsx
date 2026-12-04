@@ -10,11 +10,12 @@ import Home from "../Sosial Sec/Home/Home";
 import Friends from "../Sosial Sec/Friends/Friends";
 import DirectChat from "../Chatbot/DirectChat/DirectChat";
 import StudyBot from "../AiChatbot/AiChatbot";
-// import Dashbord from "../Dashbord/Dashbord";
 import DashLayout from "../Dashbord/Admin/DashLayout";
 import UserRequiest from "../Dashbord/Admin/userRequiest/UserRes";
 import GroupLayout from "../Groups/GroupeLayout";
 import GroupHome from "../Groups/home/Home";
+import Dashbord from "../Dashbord/Dashbord";
+import UserData from "../Dashbord/Admin/userRequiest/Viewuser/UserData";
 
 export const router = createBrowserRouter([
     {
@@ -71,7 +72,8 @@ export const router = createBrowserRouter([
                 element: <StudyBot></StudyBot>
             }
         ]
-    }, {
+    },
+     {
         path: "/dashbord",
         element: <PrivateRoutes>
             <DashLayout></DashLayout>
@@ -79,12 +81,20 @@ export const router = createBrowserRouter([
         children: [
             {
                 index : true,
-                element : <UserRequiest></UserRequiest>
+                element : <PrivateRoutes>
+                    <Dashbord></Dashbord>
+                </PrivateRoutes>
             },
             {
-                path: "userRequiest",
+                path: "/dashbord/userRequiest",
                 element: <PrivateRoutes>
                     <UserRequiest></UserRequiest>
+                </PrivateRoutes>
+            },
+            {
+                path: "/dashbord/viewUser",
+                element: <PrivateRoutes>
+                   <UserData></UserData>
                 </PrivateRoutes>
             }
         ]

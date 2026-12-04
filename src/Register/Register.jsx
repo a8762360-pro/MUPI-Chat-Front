@@ -1,11 +1,9 @@
-import React, { useContext, useState } from "react";
-import { FiEye, FiEyeOff, FiUserPlus, FiCheckCircle } from "react-icons/fi";
+import  {  useState } from "react";
+import { FiEye, FiEyeOff, FiUserPlus } from "react-icons/fi";
 import { FaGraduationCap, FaChalkboardTeacher } from "react-icons/fa";
 import { NavLink, useNavigate } from "react-router";
-import { AuthContext } from "../AuthContext/AuthContext";
 import axios from "axios";
 import { toast, ToastContainer } from "react-toastify";
-import mupiLogo from "../assets/mupi.webp";
 import "react-toastify/dist/ReactToastify.css";
 
 const DEPARTMENTS = [
@@ -37,7 +35,6 @@ const Register = () => {
     const [ show, setShow ] = useState(false);
     const [ agree, setAgree ] = useState(false);
     const [ error, setError ] = useState("");
-    const { createUser } = useContext(AuthContext);
 
     const navigate = useNavigate();
 
@@ -77,7 +74,7 @@ const Register = () => {
             department,
             semester,
         };
-        axios.post("http://localhost:3000/userRequiest", newUserData)
+        axios.post("https://mupicircle.vercel.app/userRequiest", newUserData)
             .then(res => {
                 alert("Your requiest successfully submit!!")
                 console.log(res.data)
@@ -86,10 +83,6 @@ const Register = () => {
                 console.log(err)
                 alert(err)
             })
-
-
-
-
     };
 
     const roles = [
@@ -105,11 +98,10 @@ const Register = () => {
         >
 
 
-            {/* Right: Registration Form Container */}
+          
             <section className="flex w-full items-center justify-center p-4 sm:p-8 lg:w-[560px] lg:shrink-0">
                 <div className="w-full max-w-md bg-white/80 backdrop-blur-xl border border-stone-200/80 rounded-3xl shadow-xl shadow-stone-200/50 p-6 sm:p-8">
 
-                    {/* Mobile Logo */}
                     <div className="mb-6 flex items-center gap-3 lg:hidden">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950 font-bold text-amber-400 text-base shadow-sm">
                             M
@@ -130,7 +122,6 @@ const Register = () => {
                     </p>
 
                     <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-                        {/* Role Toggle Selector */}
                         <div className="grid grid-cols-2 gap-1 rounded-2xl bg-stone-100 p-1">
                             {roles.map(({ key, label, icon: Icon }) => (
                                 <button

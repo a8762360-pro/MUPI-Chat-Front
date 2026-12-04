@@ -29,22 +29,18 @@ const AuthProvider = ({ children }) => {
         const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
             if (currentUser) {
                 try {
-                    // Firebase ID Token নেওয়া
                     const idToken = await getIdToken(currentUser);
                     setToken(idToken);
 
-                    // Backend (MongoDB) থেকে ইউজার ডাটা আনা
-                    const res = await axios.get(`http://localhost:3000/users/${currentUser.email}`, {
+                    const res = await axios.get(`https://mupicircle.vercel.app/users/${currentUser.email}`, {
                         headers: {
                             authorization: `Bearer ${idToken}`
                         }
                     });
-
                     console.log("MongoDB User Data:", res.data);
-                    setUser(res.data); // MongoDB Profile Data
+                    setUser(res.data); 
                 } catch (error) {
                     console.error("Failed to fetch user profile from DB:", error);
-                    // যদি DB-তে না পাওয়া যায়, তবে ব্যাকআপ হিসেবে Firebase user রাখা
                     setUser(currentUser); 
                 } finally {
                     setLoading(false); 

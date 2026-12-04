@@ -23,16 +23,14 @@ const Chating = () => {
     const [ groupName, setGroupName ] = useState("");
     const [ theme, setTheme ] = useState("");
 
-    // Modal States
+   
     const [ newPhotoUrl, setNewPhotoUrl ] = useState("");
 
     const chatEndRef = useRef(null);
 
-    // Check if current logged-in user is admin of this group
     const currentMemberInfo = members.find(m => m.email === user?.email);
     const isAdmin = currentMemberInfo?.role === 'admin' || user?.role === 'admin';
 
-    // Chat Data Load
     const fetchGroupData = () => {
         if (!groupID) return;
         setMessages([]);
@@ -59,24 +57,21 @@ const Chating = () => {
             .catch(err => console.error("Error fetching users:", err));
     }, [ groupID, axiosSeceure ]);
 
-    // Auto Scroll Down
     useEffect(() => {
         chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [ messages ]);
 
-    // Send Message (Text + File/Image/Video Support)
     const handleSend = (e) => {
         e.preventDefault();
         const smsText = inputText.trim();
         if (!smsText && !selectedFile) return;
 
-        // যদি ফাইল সিলেক্ট করা থাকে, সাময়িকভাবে সেটার লোকাল প্রিভিউ ইউআরএল বা ডামি লিংক তৈরি করছি
-        // (প্রোডাকশনে ফাইলটি আগে ImgBB বা Cloudinary-তে আপলোড করে প্রাপ্ত URL এখানে পাঠাতে হবে)
+    
         let fileUrl = "";
         let fileType = "";
 
         if (selectedFile) {
-            fileUrl = URL.createObjectURL(selectedFile); // ব্রাউজারে দেখানোর জন্য লোকাল অবজেক্ট ইউআরএল
+            fileUrl = URL.createObjectURL(selectedFile); 
             fileType = selectedFile.type.startsWith('video') ? 'video' : 'image';
         }
 
@@ -92,7 +87,7 @@ const Chating = () => {
 
         setMessages((prevSms) => [ ...prevSms, newMessage ]);
         setInputText("");
-        setSelectedFile(null); // ফাইল পাঠানোর পর ক্লিয়ার করে দেওয়া হলো
+        setSelectedFile(null); 
 
         axiosSeceure.post(`/allGroups/${encodeURIComponent(groupID)}/messages`, newMessage)
             .then(res => {
@@ -101,7 +96,7 @@ const Chating = () => {
             .catch(err => console.error("Failed to save message:", err));
     };
 
-    // Direct Add Member from List (Only Admin)
+    
     const handleDirectAddMember = (targetUser) => {
         if (!isAdmin) {
             toast.error("Only admins can add members!");
@@ -125,7 +120,6 @@ const Chating = () => {
             .catch(err => console.error("Failed to add member:", err));
     };
 
-    // Remove Member from Group
     const handleRemoveMember = (memberEmail, memberName) => {
         if (!isAdmin) {
             toast.error("Only admins can remove members!");
@@ -161,7 +155,7 @@ const Chating = () => {
         });
     };
 
-    // Update Group Icon Photo URL
+   
     const handleUpdatePhoto = (e) => {
         e.preventDefault();
         if (!newPhotoUrl.trim()) return;
@@ -177,7 +171,7 @@ const Chating = () => {
             .catch(err => console.error("Failed to update photo:", err));
     };
 
-    // Update Chat Theme Background Image
+    
     const handleUpdateThemeImage = (imgUrl) => {
         axiosSeceure.patch(`/allGroups/${encodeURIComponent(groupID)}/bgImage`, {
             bgImage: imgUrl
@@ -221,7 +215,7 @@ const Chating = () => {
         >
             {theme && <div className="absolute inset-0 bg-black/20 pointer-events-none" />}
 
-            {/* ---------- Header ---------- */}
+           
             <div className="shrink-0 bg-white flex items-center justify-between px-6 py-3.5   shadow-sm z-10">
                 <div className="flex items-center gap-3">
                     <button
@@ -247,7 +241,7 @@ const Chating = () => {
                 </div>
             </div>
 
-            {/* ---------- Chat Body ---------- */}
+          
             <div className="flex-1 p-6 overflow-y-auto space-y-4 relative z-10">
                 {
                     messages.map((msg, index) => {
@@ -278,17 +272,14 @@ const Chating = () => {
                                             : "bg-white text-slate-800 border border--200/80 rounded-bl-none"
                                             }`}
                                     >
-                                        {/* যদি ছবি থাকে */}
                                         {msg?.fileUrl && msg?.fileType === 'image' && (
                                             <img src={msg.fileUrl} alt="Uploaded" className="max-w-xs rounded-xl h-20 w-auto mb-2 object-cover" />
                                         )}
-                                        {/* যদি ভিডিও থাকে */}
                                         {msg?.fileUrl && msg?.fileType === 'video' && (
                                             <video controls className="max-w-xs rounded-xl mb-2">
                                                 <source src={msg.fileUrl} type="video/mp4" />
                                             </video>
                                         )}
-                                        {/* টেক্সট মেসেজ */}
                                         {msg?.sms && <p>{msg.sms}</p>}
                                     </div>
                                     <span className="text-[10px] text-slate-600 bg-white/70 px-1.5 py-0.5 rounded-md mt-1">
@@ -302,7 +293,6 @@ const Chating = () => {
                 <div ref={chatEndRef} />
             </div>
 
-            {/* ---------- Input Footer ---------- */}
             <form onSubmit={handleSend} className="shrink-0 p-4 bg-white border-t  flex flex-col gap-2 relative z-10 shadow-md">
 
                 {selectedFile && (
@@ -331,7 +321,7 @@ const Chating = () => {
                                     setSelectedFile(file);
                                     toast.success(`Selected: ${file.name}`);
                                 }
-                                // একই ফাইল পরপর দুইবার সিলেক্ট করলে যেন সমস্যা না হয়, তাই ভ্যালু রিসেট করে দিলাম
+                                
                                 e.target.value = "";
                             }}
                         />
@@ -358,7 +348,6 @@ const Chating = () => {
                 </div>
             </form>
 
-            {/* ---------- Modal Component ---------- */}
             <GroupDetailsModal
                 groupName={groupName}
                 photo={photo}

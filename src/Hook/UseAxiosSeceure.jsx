@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router';
 import useAuth from './UseAuth';
 import { getAuth } from 'firebase/auth'; // ✅ 
 const axiosSecure = axios.create({
-    baseURL: "http://localhost:3000"
+    baseURL: "https://mupicircle.vercel.app"
 });
 
 const useAxiosSecure = () => {

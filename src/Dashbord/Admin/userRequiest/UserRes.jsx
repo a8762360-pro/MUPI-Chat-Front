@@ -1,41 +1,27 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
+import  { useEffect, useState } from "react";
 import useAxiosSecure from "../../../Hook/UseAxiosSeceure";
+import {  useNavigate } from "react-router";
 
 const UserRequiest = () => {
     const [ requests, setRequests ] = useState([]);
 
     const axiosSeceure = useAxiosSecure();
+    const navigate = useNavigate()
 
-    // সব request লোড করা
     useEffect(() => {
         axiosSeceure
-            .get("http://localhost:3000/userRequiest")
+            .get("https://mupicircle.vercel.app/userRequiest")
             .then((res) => setRequests(res.data))
             .catch((err) => console.log(err));
-    }, []);
+    }, [ axiosSeceure ]);
 
-    // Accept করলে user create হবে এবং list থেকে সরে যাবে
-    const handleAccept = (item) => {
-        axiosSeceure
-            .post(`http://localhost:3000/userRequiest/approve/${item._id}`)
-            .then(() => {
-                alert("User Approved!");
-                setRequests(requests.filter((r) => r._id !== item._id));
-            })
-            .catch((err) => console.log(err));
-    };
+    
 
-    // Reject করলে request delete হয়ে যাবে
-    const handleReject = (id) => {
-        axiosSeceure
-            .delete(`http://localhost:3000/userRequiest/reject/${id}`)
-            .then(() => {
-                alert("Request Rejected!");
-                setRequests(requests.filter((r) => r._id !== id));
-            })
-            .catch((err) => console.log(err));
-    };
+    const handleNavigateViewUser = (items) => {
+        navigate("/dashbord/viewUser", {
+            state: {selectUser: items}
+        })
+    }
 
     return (
         <div className="max-w-5xl mx-auto p-6 text-white">
@@ -53,11 +39,15 @@ const UserRequiest = () => {
                             className="p-4 rounded-xl bg-slate-800 border border-slate-700 flex flex-col justify-between gap-4"
                         >
                             <div>
-                                <div className="flex gap-3">
-                                    <img className="h-10 w-10 rounded-full" src={item.imageName} alt="" />
-                                    <h2 className="text-lg font-bold">{item.name}</h2>
+                                <div className="flex justify-between gap-13">
+                                    <div className="flex gap-3">
+                                        <img className="h-10 w-10 rounded-full" src={item.imageName} alt="" />
+                                        <h2 className="text-lg font-bold">{item.name}</h2>
+                                    </div>
+                                    <div>
+                                        <button onClick={()=> handleNavigateViewUser(item)} className="btn h-7 bg-white text-black">View</button>
+                                    </div>
                                 </div>
-                                <p className="text-sm text-gray-300">{item.email}</p>
                                 <p className="text-xs text-emerald-400 mt-1">
                                     Role: {item.role} 
                                 </p>
@@ -66,23 +56,10 @@ const UserRequiest = () => {
                                 </p>
                                 <p className="text-xs text-gray-400">
                                     Dept: {item.department} {item.semester && `(${item.semester})`}
-                                </p>
+                                </p> 
                             </div>
 
-                            <div className="flex gap-3">
-                                <button
-                                    onClick={() => handleAccept(item)}
-                                    className="flex-1 bg-emerald-600 hover:bg-emerald-500 py-2 rounded-lg font-semibold cursor-pointer"
-                                >
-                                    Accept
-                                </button>
-                                <button
-                                    onClick={() => handleReject(item._id)}
-                                    className="flex-1 bg-red-600 hover:bg-red-500 py-2 rounded-lg font-semibold cursor-pointer"
-                                >
-                                    Reject
-                                </button>
-                            </div>
+                           
                         </div>
                     ))}
                 </div>
