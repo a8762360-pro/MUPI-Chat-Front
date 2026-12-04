@@ -1,20 +1,20 @@
 import { useLocation, useNavigate } from "react-router";
 import useAxiosSecure from "../../../../Hook/UseAxiosSeceure";
-import { useEffect, useState } from "react";
+import {useState } from "react";
 
 const UserData = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const [user, setUser] = useState(location.state?.selectUser || null);
+    const Initial_user = location.state?.selectUser || null;
+    const [user, setUser] = useState(Initial_user);
+
     const [loading, setLoading] = useState(false);
 
     const axiosSecure = useAxiosSecure();
 
     console.log(user)
 
-    useEffect(() => {
-        setUser(location.state?.selectUser || null);
-    }, [location.state?.selectUser]);
+   
 
     const handleAccept = async () => {
         if (!user?._id || loading) return;

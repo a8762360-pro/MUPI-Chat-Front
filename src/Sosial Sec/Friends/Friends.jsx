@@ -13,7 +13,6 @@ const Friends = () => {
     const [ allUsers, setAllUsers ] = useState([]);
     const [ searchTerm, setSearchTerm ] = useState("");
     const [ myFriend, setMyFriend ] = useState([]);
-    console.log(myFriend)
     const [ fndRequests, setFndRequests ] = useState([]);
     const [ busyId, setBusyId ] = useState(null);
     const [ meReq, setMeReq ] = useState([]);
